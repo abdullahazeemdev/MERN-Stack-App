@@ -24,10 +24,10 @@ const signupController = async (req, res, next) => {
       email: user.email,
     });
   } catch (error) {
-    if (error.code === 11000) {
-      const field = Object.keys(error.keys)[0];
-      return errRes(409, false, `${field} already exists`, res);
-    }
+    // if (error.code === 11000) {
+    //   const field = Object.keys(error.keys)[0];
+    //   return errRes(409, false, `${field} already exists`, res);
+    // }
     if (error.name === "ValidationError") {
       return errRes(400, false, error.message, res);
     }
