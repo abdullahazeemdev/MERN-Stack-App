@@ -1,8 +1,10 @@
 import express from "express";
-import signupController from "../controller/authController.js";
+import  {signupController, loginController } from "../controller/authController.js";
 
 const userRoute = express.Router();
 
-userRoute.post("/signup", signupController)
+const userSingupRoute = userRoute.post("/signup", signupController)
+const userLoginRoute = userRoute.post("/login", loginController)
 
-export default userRoute
+
+export {userSingupRoute , userLoginRoute }

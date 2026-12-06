@@ -3,7 +3,8 @@ import dotenv from 'dotenv';
 import cors from "cors"
 import connectDB from './db/connectDB.js';
 import { sucRes } from './utils/response.js';
-import userRoute from './routes/authRoutes.js';
+import {userSingupRoute, userLoginRoute} from './routes/authRoutes.js';
+
 import allUsersRoute from './routes/usersRoutes.js';
 
 
@@ -26,7 +27,9 @@ app.get("/api/health", (req, res) => {
     }
 });
 
-app.use("/api/auth" , userRoute)
+app.use("/api/auth" , userSingupRoute)
+app.use("/api/auth" , userLoginRoute)
+
 app.use("/api/users" , allUsersRoute)
 
 
