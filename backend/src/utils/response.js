@@ -1,8 +1,9 @@
-const sucRes = (statusCode , status , message , res , data = []) => {
+const sucRes = (statusCode , status , message , res , data = [],token) => {
      res.status(statusCode).json({
         status,
         message,
-        data
+        data,
+        token
      })
 }
 

@@ -42,11 +42,11 @@ const userSchema = new mongoose.Schema(
         //     default: ""
         // },
 
-        bio: {
-            type: String,
-            maxlength: [200, "Bio cannot exceed 200 characters"],
-            default: ""
-        },
+        // bio: {
+        //     type: String,
+        //     maxlength: [200, "Bio cannot exceed 200 characters"],
+        //     default: ""
+        // },
 
         // isVerified: {
         //     type: Boolean,

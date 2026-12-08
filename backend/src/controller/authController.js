@@ -1,9 +1,10 @@
 import User from "../models/userModel.js";
+import jwt from "jsonwebtoken";
 import { sucRes, errRes } from "../utils/response.js";
 
 const signupController = async (req, res) => {
   try {
-    const { username, email, password, age, bio } = req.body;
+    const { username, email, password, age } = req.body;
 
     // Hash password
 
@@ -13,7 +14,6 @@ const signupController = async (req, res) => {
       email,
       password,
       age,
-      bio,
     });
 
     await user.save();
@@ -37,6 +37,7 @@ const signupController = async (req, res) => {
 };
 
 const loginController = async (req, res) => {
+  const secret = process.env.JWT_SECRET_KEY 
   try {
     const { username, email, password } = req.body;
     if ((!username && !email) || !password) {
@@ -48,19 +49,33 @@ const loginController = async (req, res) => {
       );
     }
 
-    const user = await User.findOne({ $or: [{ email }, { password }] });
+    const user = await User.findOne({ $or: [{ email }, { username }] });
 
     if (!user) {
-      return errRes(404, false, "user not found", res);
+      return errRes(404, false, "Invalid credentials", res);
     }
 
-    sucRes(202, true, "user login successfully", res, {
+    if (
+      (user.email !== email && user.username !== username) ||
+      user.password !== password
+    ) {
+      return errRes(401, false, "Invalid credentials", res);
+    }
+
+    const token = jwt.sign(
+      {id : user._id, email : user.email},
+      secret,
+      { expiresIn: 1 * 60 },
+    );
+
+    return sucRes(202, true, "user login successfully", res, {
       id: user._id,
       username: user.username,
       email: user.email,
+      token
     });
   } catch (error) {
-    errRes(404, false, "bad request", res);
+    return errRes(500, false, "bad request", res);
   }
 };
 
