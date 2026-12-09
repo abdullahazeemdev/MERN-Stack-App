@@ -25,7 +25,7 @@ const allUsersController = async (req, res) => {
   }
 };
 
-const updatedUser = (req, res) => {
+const updatedUser = async(req, res) => {
   try {
     const token = req.headers.authorization && req.headers.authorization.split(" ")[1];
     if (!token) {
@@ -34,10 +34,9 @@ const updatedUser = (req, res) => {
     var decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
     console.log(decoded);
 
-    if (!decoded) {
-      return errRes(400, false, "no user found", res);
-    }
-    return sucRes(200, true, "Token verified successfully", res, decoded);
+    const updateUser = await User.findByIdAndUpdate(decoded.id , req.body);
+
+    sucRes(200, true, "user updated successfully", res,);
   } catch (error) {
     return errRes(401, false, error.message, res);
   }
