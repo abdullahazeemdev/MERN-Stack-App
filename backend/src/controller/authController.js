@@ -1,18 +1,19 @@
-import User from "../models/userModel.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
 import { sucRes, errRes } from "../utils/response.js";
+import User from "../models/userModel.js";
 
 const signupController = async (req, res) => {
   try {
     const { username, email, password, age } = req.body;
 
     // Hash password
-
+    const hashPassword = bcrypt.hashSync(password, 12);
     // Create user
     const user = new User({
       username,
       email,
-      password,
+      password: hashPassword,
       age,
     });
 
@@ -55,9 +56,11 @@ const loginController = async (req, res) => {
       return errRes(404, false, "Invalid credentials", res);
     }
 
+    const isMatch = bcrypt.compareSync(password , user.password); // true
+
     if (
       (user.email !== email && user.username !== username) ||
-      user.password !== password
+      !isMatch
     ) {
       return errRes(401, false, "Invalid credentials", res);
     }
@@ -65,7 +68,7 @@ const loginController = async (req, res) => {
     const token = jwt.sign(
       {id : user._id, email : user.email},
       secret,
-      { expiresIn: 1 * 60 },
+      { expiresIn: 5 * 60 },
     );
 
     return sucRes(202, true, "user login successfully", res, {
